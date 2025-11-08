@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Enigma — Insira a senha</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#60a5fa;
+      --muted:#94a3b8;
+      --success:#34d399;
+      --error:#fb7185;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    html,body{
+      height:100%;
+      margin:0;
+      background:
+        radial-gradient(1200px 600px at 10% 10%, rgba(96,165,250,0.06), transparent 10%),
+        radial-gradient(900px 400px at 90% 90%, rgba(52,211,153,0.04), transparent 10%),
+        var(--bg);
+      color:#e6eef8;
+    }
+
+    .wrap{
+      min-height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px;
+      box-sizing:border-box;
+    }
+
+    .card{
+      width:100%;
+      max-width:520px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.04);
+      padding:32px;
+      border-radius:12px;
+      box-shadow:0 10px 30px rgba(2,6,23,0.6);
+      text-align:center;
+    }
+
+    h1{ margin:0 0 8px 0; font-size:20px; letter-spacing:0.2px; }
+    p.lead{ margin:0 0 22px 0; color:var(--muted); font-size:14px; }
+
+    .input-row{
+      display:flex;
+      gap:8px;
+      justify-content:center;
+      align-items:center;
+      margin-bottom:12px;
+    }
+
+    input[type="password"]{
+      flex:1;
+      padding:12px 14px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.06);
+      background:rgba(255,255,255,0.02);
+      color:inherit;
+      font-size:16px;
+      outline:none;
+      transition:box-shadow .18s, transform .08s;
+      box-sizing:border-box;
+    }
+    input[type="password"]:focus{
+      box-shadow:0 6px 18px rgba(96,165,250,0.08);
+      transform:translateY(-1px);
+      border-color: rgba(96,165,250,0.35);
+    }
+
+    button{
+      padding:12px 14px;
+      border-radius:10px;
+      border:0;
+      background:linear-gradient(180deg,var(--accent), #428bff);
+      color:#031025;
+      font-weight:600;
+      cursor:pointer;
+      font-size:15px;
+      box-shadow:0 6px 18px rgba(66,139,255,0.12);
+    }
+    button:active{ transform:translateY(1px) }
+
+    .msg{ min-height:20px; margin-top:10px; font-size:14px; }
+    .msg.error{ color:var(--error) }
+    .msg.success{ color:var(--success) }
+    .hint{ color:var(--muted); font-size:13px; margin-top:6px; }
+
+    @media (max-width:420px){
+      .card{ padding:20px }
+      input[type="password"]{ font-size:15px }
+      button{ padding:10px 12px; font-size:14px }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap" role="main">
+    <section class="card" aria-labelledby="title">
+      <h1 id="title">Digite a palavra-chave</h1>
+      <p class="lead">Somente a senha — nada de usuário.</p>
+
+      <div class="input-row">
+        <input id="pw" type="password" inputmode="text" autocomplete="off" aria-label="Senha" placeholder="Insira a senha aqui" autofocus />
+        <button id="submit" type="button" aria-label="Enviar senha">Entrar</button>
+      </div>
+
+      <div id="msg" class="msg" role="status"></div>
+      <div id="hint" class="hint">Dica: tente sem espaços extras.</div>
+    </section>
+  </main>
+
+  <script>
+    const SECRET = "@bolchevique0911";
+    const pwInput = document.getElementById('pw');
+    const msg = document.getElementById('msg');
+
+    function checkPassword(){
+      const val = pwInput.value;
+      if(val === SECRET){
+        msg.textContent = "Senha correta! Indo para a próxima parte...";
+        msg.className = "msg success";
+        setTimeout(()=> window.location.href = "parte2.html", 1200);
+      } else {
+        msg.textContent = "Senha incorreta — tente novamente.";
+        msg.className = "msg error";
+        pwInput.select();
+      }
+    }
+
+    document.getElementById('submit').addEventListener('click', checkPassword);
+    pwInput.addEventListener('keydown', e=>{
+      if(e.key==="Enter"){ e.preventDefault(); checkPassword(); }
+    });
+  </script>
+</body>
+</html>

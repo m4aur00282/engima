@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Parte 2 — Declarações</title>
+  <style>
+    :root{
+      --bg:#061023;
+      --card:#071a2b;
+      --accent:#f97316;
+      --muted:#9fb0c6;
+      --success:#34d399;
+      --error:#fb7185;
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    html,body{ height:100%; margin:0; background:linear-gradient(180deg,#021224,#071b2a); color:#eaf2ff; }
+    .wrap{ min-height:100%; display:flex; align-items:center; justify-content:center; padding:28px; box-sizing:border-box; }
+    .card{ width:100%; max-width:920px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:14px; padding:26px; box-shadow:0 12px 36px rgba(2,6,23,0.6); border:1px solid rgba(255,255,255,0.03); }
+    h1{ margin:0 0 8px 0; font-size:22px; }
+    p.lead{ margin:0 0 18px 0; color:var(--muted); }
+    .content{ background:rgba(255,255,255,0.01); padding:18px; border-radius:10px; max-height:420px; overflow:auto; border:1px solid rgba(255,255,255,0.02); line-height:1.6; }
+    strong{ font-weight:800; } /* bold: usado própositadamente nas frases "eu te amo" */
+    .controls{ display:flex; gap:8px; margin-top:14px; align-items:center; flex-wrap:wrap; }
+    input[type="text"]{ flex:1; min-width:200px; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.06); background:rgba(255,255,255,0.02); color:inherit; font-size:15px; outline:none; }
+    button{ padding:10px 14px; border-radius:10px; border:0; background:linear-gradient(180deg,var(--accent), #d35f12); color:#07121a; font-weight:700; cursor:pointer; }
+    .msg{ min-height:20px; font-size:14px; margin-left:6px; }
+    .msg.error{ color:var(--error) }
+    .msg.success{ color:var(--success) }
+    .footer-hint{ margin-top:12px; color:var(--muted); font-size:13px; }
+    @media (max-width:640px){ .card{ padding:18px } .content{ max-height:320px } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card" aria-labelledby="title">
+      <h1 id="title">Declarações</h1>
+      <p class="lead">Leia as declarações. No final, escreva a <strong> palavra mais vista </strong> no texto acima (não a frase). Boa sorte 😉</p>
+
+      <div id="text-area" class="content" aria-live="off">
+        <!-- Muitas declarações variadas; várias "eu te amo" em negrito para enganar -->
+        <p><strong>eu te amo</strong>, disse ela com a voz trêmula. Depois repetiu: <strong>eu te amo</strong>. Tinham tantas formas de dizer que era quase música.</p>
+
+        <p>As cartas estavam cheias de pequenos sussurros: amor, carinho, esperança. Ele escreveu uma e outra vez a mesma palavra que lhe aquecia o peito: amor. Amor que voltava em lembranças, em notas, em desenhos — amor amor amor.</p>
+
+        <p>Na janela, um bilhete improvisado dizia: <strong>eu te amo</strong>. No bolso, outra nota — uma palavra solta e simples: amor. Nas paredes do quarto, bilhetes colados repetiam: amor. A palavra surgia em canções, em bilhetes, no café da manhã: amor.</p>
+
+        <p>Ela sussurrava: <strong>eu te amo</strong>. Ele respondia com um sorriso. Mas quando fecharam os olhos, ficou a palavra que havia aparecido tanto que já não era só sentimento — era um refrão: amor, amor, amor.</p>
+
+        <p>Em alguns versos, ele dizia<strong>"eu te amo"</strong> como quem recitava um feitiço. Mas entre as linhas o que vinha mais forte, silencioso e repetido, era só uma palavra: amor. E essa palavra aparecia em listas, em rascunhos, nos bordados, nos poemas — amor.</p>
+
+        <p>Por fim, no rodapé do diário, ela escreveu uma lista de coisas que ama: livros, manhãs, sorrisos, amor, tardes, abraços, amor, risos, amor. Repetia sem pensar: amor. O eco da palavra enchia o papel.</p>
+
+        <!-- pequenas linhas para aumentar contagem de "amor" discretamente -->
+        <p style="font-size:13px; color:rgba(255,255,255,0.86); margin-top:8px;">
+          amor · amor · amor · amor · amor · amor · amor · amor · amor · amor
+        </p>
+
+        <p style="font-size:13px; color:rgba(255,255,255,0.86);">
+          Observação: as frases em destaque podem distrair, mas conte apenas as palavras — a resposta pode não ser a frase que você acha.
+        </p>
+      </div>
+
+      <div class="controls" aria-live="polite">
+        <label for="guess" style="display:none">Palavra mais vista</label>
+        <input id="guess" type="text" placeholder="Qual é a palavra mais vista?" autocomplete="off" />
+        <button id="check">Enviar</button>
+        <div id="msg" class="msg" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="footer-hint">Dica: escreva apenas a palavra (sem acentos/sem pontuação extra). A checagem ignora maiúsculas/minúsculas.</div>
+    </section>
+  </main>
+
+  <script>
+    (function(){
+      const contentEl = document.getElementById('text-area');
+      const guessInput = document.getElementById('guess');
+      const checkBtn = document.getElementById('check');
+      const msg = document.getElementById('msg');
+
+      // Função que extrai o texto visível da área de conteúdo e calcula a palavra mais frequente.
+      function computeMostFrequentWord(container){
+        // pegar texto visível apenas dentro do container
+        const raw = container.innerText || container.textContent || "";
+        // normalizar: minusculas
+        const lower = raw.toLowerCase();
+
+        // remover caracteres indesejados, manter letras (inclui acentos) e números e espaços.
+        // Para tratar acentos corretamente, vamos substituir caracteres de pontuação por espaço.
+        // Em seguida, dividir por espaços e filtrar strings vazias.
+        const cleaned = lower.replace(/[“”"’'.,·•·\u2013\u2014!?;:()\[\]<>\/\\]/g, ' ');
+        const tokens = cleaned.split(/\s+/).filter(Boolean);
+
+        // contar frequências
+        const freq = {};
+        for(const t of tokens){
+          // opcional: se quiser remover acentos para comparação, poderíamos normalizar; 
+          // aqui assumimos que o usuário vai digitar sem acento possivelmente, então normalizamos removendo diacríticos.
+          const normalized = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          freq[normalized] = (freq[normalized] || 0) + 1;
+        }
+
+        // encontrar o mais frequente
+        let topWord = null;
+        let topCount = 0;
+        for(const w in freq){
+          if(freq[w] > topCount){
+            topWord = w;
+            topCount = freq[w];
+          }
+        }
+
+        return { topWord, topCount, freq };
+      }
+
+      // calcular ao carregar
+      const result = computeMostFrequentWord(contentEl);
+      // result.topWord é a palavra correta (normalizada sem acentos)
+      // console.log(result); // para depuração durante desenvolvimento
+
+      // função para checar palpite do usuário
+      function checkGuess(){
+        const rawGuess = guessInput.value || "";
+        // normalizar entrada do usuário da mesma forma que foi normalizada a palavra correta
+        const guess = rawGuess.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]/g, '');
+        if(!guess){
+          msg.textContent = "Digite uma palavra.";
+          msg.className = "msg error";
+          return;
+        }
+
+        if(guess === result.topWord){
+          msg.textContent = "Correto! Você encontrou a palavra mais vista.";
+          msg.className = "msg success";
+          setTimeout(()=> window.location.href = "parte3.html", 1200);
+
+          // Ação após acertar: revelar mensagem final (aqui apenas mostramos um conteúdo extra).
+          showFinal();
+        } else {
+          msg.textContent = "Não é essa. Tente de novo — você pode verificar o texto acima mais uma vez.";
+          msg.className = "msg error";
+          guessInput.select();
+        }
+      }
+
+      function showFinal(){
+        // Revele algo final — pode ser redirecionamento ou texto secreto.
+        // Aqui mostramos um modal simples substituindo o conteúdo por uma mensagem comemorativa.
+        const finalHtml = `
+          <div style="padding:18px; border-radius:10px; background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.04);">
+            <h2 style="margin-top:0">Parabéns!</h2>
+            <p>Parabéns, Clique em continuar.</p>
+        
+            <p style="margin-top:12px"><button id="nextBtn" href="parte3.html" style="padding:8px 12px; border-radius:8px; border:0; font-weight:700; cursor:pointer;">Continuar</button></p>
+          </div>
+        `;
+        contentEl.innerHTML = finalHtml;
+        // ajustar controles
+        guessInput.disabled = true;
+        checkBtn.disabled = true;
+        document.getElementById('nextBtn').addEventListener('click', function(){
+          // exemplo: redirecionar para outra página (descomente e ajuste)
+          // window.location.href = "parte3.html";
+          alert("Aqui você poderia ser levado para a próxima parte (ex.: parte3.html).");
+        });
+      }
+
+      // eventos
+      checkBtn.addEventListener('click', checkGuess);
+      guessInput.addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){ e.preventDefault(); checkGuess(); }
+      });
+
+      // Acessibilidade: limpar mensagem ao focar
+      guessInput.addEventListener('focus', function(){ msg.textContent = ""; msg.className = "msg"; });
+
+      // OBSERVAÇÃO PARA VOCÊ (comentário para editar se quiser):
+      // - A variável 'result.topWord' contém a palavra considerada mais vista (normalizada sem acentos).
+      // - Se preferir que o jogador tenha que digitar a frase inteira (ex.: "eu te amo"), altere a função computeMostFrequentWord para contar frases em vez de palavras.
+      // - Se quiser que a resposta seja sensível a acentos, remova a normalização que elimina diacríticos.
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parte 3 - Última Pista</title>
+  <style>
+    body {
+      background-color: #0d1117;
+      color: #f0f0f0;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+    }
+
+    h1 {
+      color: #ff3b91;
+    }
+
+    a {
+      color: #58a6ff;
+      font-weight: bold;
+      text-decoration: none;
+      margin: 20px 0;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    input {
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      margin-top: 20px;
+      width: 250px;
+      text-align: center;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background-color: #ff3b91;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #e23280;
+    }
+
+    p {
+      color: #c9d1d9;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Assista com atenção...</h1>
+  <p>Abra o vídeo e descubra o que vem depois:</p>
+  <a href="https://youtu.be/oKehB_7InaA" target="_blank">🎬 Abrir vídeo no YouTube</a>
+
+  <p>Depois de assistir, volte aqui e responda:</p>
+  <input type="text" id="resposta" placeholder="Digite a frase correta...">
+  <button onclick="verificar()">Enviar</button>
+  <p id="mensagem"></p>
+
+  <script>
+    function verificar() {
+      const resposta = document.getElementById("resposta").value.trim().toLowerCase();
+      const correta = "chiquinho ele ama oce";
+      const msg = document.getElementById("mensagem");
+
+      if (resposta === correta) {
+        msg.textContent = "💖 Você acertou! Prepare-se para a próxima parte...";
+        msg.style.color = "#00ff88";
+        window.location.href = "parte4.html";
+        // Aqui você pode redirecionar, se quiser:
+        // window.location.href = "parte4.html";
+      } else {
+        msg.textContent = " Tente novamente, talvez você não prestou tanta atenção...";
+        msg.style.color = "#ff4c4c";
+      }
+    }
+  </script>
+</body>
+</html>
